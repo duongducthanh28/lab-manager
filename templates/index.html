@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Manager - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🖥️ Lab Manager</h1>
+            <p>Hệ thống quản lý phòng máy lab từ xa</p>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-number" id="total-clients">0</div>
+                <div class="stat-label">Tổng máy</div>
+            </div>
+            <div class="stat-card online">
+                <div class="stat-number" id="online-clients">0</div>
+                <div class="stat-label">Online</div>
+            </div>
+            <div class="stat-card offline">
+                <div class="stat-number" id="offline-clients">0</div>
+                <div class="stat-label">Offline</div>
+            </div>
+        </div>
+
+        <!-- Controls Section -->
+        <div class="controls-section">
+            <h2>⚙️ Điều khiển nhanh</h2>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="getSystemInfo()">Lấy thông tin hệ thống</button>
+                <button class="btn btn-warning" onclick="shutdownAll()">Tắt tất cả máy</button>
+                <button class="btn btn-danger" onclick="rebootAll()">Khởi động lại tất cả</button>
+            </div>
+        </div>
+
+        <!-- Clients List Section -->
+        <div class="clients-section">
+            <h2>📱 Danh sách client</h2>
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Tìm kiếm theo hostname, IP, MAC..." onkeyup="filterClients()">
+            </div>
+            <div id="clients-container" class="clients-container">
+                <div class="loading">Đang tải dữ liệu...</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Lab Manager v1.0 | Cập nhật lần cuối: <span id="update-time">--:--:--</span></p>
+        </div>
+    </div>
+
+    <!-- Client Detail Modal -->
+    <div id="detail-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modal-title">Chi tiết client</h2>
+            <div id="modal-body"></div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="runApp()">Chạy ứng dụng</button>
+                <button class="btn btn-warning" onclick="shutdownClient()">Tắt máy</button>
+                <button class="btn btn-danger" onclick="rebootClient()">Khởi động lại</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
