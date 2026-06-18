@@ -28,21 +28,45 @@ def get_timestamp() -> str:
     """Lấy timestamp hiện tại"""
     return datetime.now().isoformat()
 
-def get_mac_address(ip_address: str = None) -> str:
+# def get_mac_address(ip_address: str = None) -> str:
+#     """Lấy MAC address của máy"""
+#     import subprocess
+#     try:
+#         if os.name == 'nt':  # Windows
+#             result = subprocess.run(['getmac'], capture_output=True, text=True)
+#             mac = result.stdout.split()[0]
+#             return mac.replace('-', ':').lower()
+#         else:  # Linux/Mac
+#             import uuid
+#             mac = uuid.UUID(int=uuid.getnode()).hex[-12:]
+#             return ':'.join([mac[i:i+2] for i in range(0, 12, 2)])
+#     except Exception as e:
+#         get_logger('utils').error(f"Lỗi lấy MAC address: {e}")
+#         return "00:00:00:00:00:00"
+
+def get_mac_address() -> str:
     """Lấy MAC address của máy"""
-    import subprocess
-    try:
-        if os.name == 'nt':  # Windows
-            result = subprocess.run(['getmac'], capture_output=True, text=True)
-            mac = result.stdout.split()[0]
+#   import os
+    import psutil
+    import socket
+    
+    ipv4 = get_ip_address()
+
+    for iface, addrs in psutil.net_if_addrs().items():
+        mac = None
+        ip = None
+
+        for addr in addrs:
+            if addr.family == socket.AF_INET:
+                ip = addr.address
+            elif addr.family == psutil.AF_LINK:
+                mac = addr.address
+
+        # Card đang UP + có IPv4 thật
+        if ip == ipv4 and mac:
+            # return mac.lower()
             return mac.replace('-', ':').lower()
-        else:  # Linux/Mac
-            import uuid
-            mac = uuid.UUID(int=uuid.getnode()).hex[-12:]
-            return ':'.join([mac[i:i+2] for i in range(0, 12, 2)])
-    except Exception as e:
-        get_logger('utils').error(f"Lỗi lấy MAC address: {e}")
-        return "00:00:00:00:00:00"
+    return "00:00:00:00:00:00"
 
 def get_hostname() -> str:
     """Lấy hostname của máy"""
@@ -53,16 +77,31 @@ def get_hostname() -> str:
         get_logger('utils').error(f"Lỗi lấy hostname: {e}")
         return "unknown"
 
+# def get_ip_address() -> str:
+#     """Lấy IP address của máy"""
+#     import socket
+#     try:
+#         hostname = socket.gethostname()
+#         ip = socket.gethostbyname(hostname)
+#         return ip
+#     except Exception as e:
+#         get_logger('utils').error(f"Lỗi lấy IP: {e}")
+#         return "0.0.0.0"
+
+
+
+
 def get_ip_address() -> str:
     """Lấy IP address của máy"""
     import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
-        hostname = socket.gethostname()
-        ip = socket.gethostbyname(hostname)
-        return ip
-    except Exception as e:
-        get_logger('utils').error(f"Lỗi lấy IP: {e}")
-        return "0.0.0.0"
+        # Không gửi data, chỉ hỏi OS: "mày dùng NIC nào?"
+        s.connect(("8.8.8.8", 80))
+        return s.getsockname()[0]
+    finally:
+        s.close()
+
 
 def hash_file(file_path: str, algorithm: str = 'sha256') -> str:
     """Hash một file"""
